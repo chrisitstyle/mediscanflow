@@ -2,25 +2,25 @@
 venv/
 env/
 
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
+**/__pycache__/
+*.py[cod]
 
 .env
-.env.local
-
+.env.*
 .git/
 .gitignore
 
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
 
+# Runtime image does not need test sources or local outputs.
+tests/
 data/
 tmp/
 outputs/
 
-models/*.pt
-models/*.onnx
-models/*.engine
+# Model weights are mounted read-only by Compose.
+models/

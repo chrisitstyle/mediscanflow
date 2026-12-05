@@ -1,7 +1,14 @@
+x-logging: &default-logging
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   postgres:
     image: postgres:16
     container_name: ${POSTGRES_CONTAINER_NAME:-mediscanflow-postgres}
+    logging: *default-logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-mediscanflow}
       POSTGRES_USER: ${POSTGRES_USER:-mediscanflow}
@@ -23,6 +30,7 @@ services:
   rabbitmq:
     image: rabbitmq:4-management
     container_name: ${RABBITMQ_CONTAINER_NAME:-mediscanflow-rabbitmq}
+    logging: *default-logging
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-mediscanflow}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-mediscanflow}
@@ -40,6 +48,7 @@ services:
   silo:
     image: docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     container_name: ${SILO_CONTAINER_NAME:-mediscanflow-silo}
+    logging: *default-logging
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${SILO_ROOT_USER:-mediscanflow}
@@ -58,6 +67,7 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.6.4
     container_name: ${KEYCLOAK_CONTAINER_NAME:-mediscanflow-keycloak}
+    logging: *default-logging
     command:
       - start-dev
       - --import-realm
@@ -87,6 +97,7 @@ services:
       context: ${BACKEND_BUILD_CONTEXT:-../services/medical-platform-service}
       dockerfile: Dockerfile
     container_name: ${BACKEND_CONTAINER_NAME:-mediscanflow-medical-platform-service}
+    logging: *default-logging
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
@@ -146,6 +157,7 @@ services:
         NEXT_PUBLIC_KEYCLOAK_REALM: ${NEXT_PUBLIC_KEYCLOAK_REALM:-mediscanflow}
         NEXT_PUBLIC_KEYCLOAK_CLIENT_ID: ${NEXT_PUBLIC_KEYCLOAK_CLIENT_ID:-mediscanflow-web}
     container_name: ${WEB_APP_CONTAINER_NAME:-mediscanflow-web-app}
+    logging: *default-logging
     restart: unless-stopped
     environment:
       NODE_ENV: ${NODE_ENV:-production}
@@ -179,6 +191,7 @@ services:
       context: ${AI_INFERENCE_BUILD_CONTEXT:-../services/ai-inference-service}
       dockerfile: ${AI_INFERENCE_DOCKERFILE:-Dockerfile}
     container_name: ${AI_INFERENCE_CONTAINER_NAME:-mediscanflow-ai-inference-service}
+    logging: *default-logging
     restart: unless-stopped
     environment:
       RABBITMQ_HOST: ${AI_RABBITMQ_HOST:-rabbitmq}

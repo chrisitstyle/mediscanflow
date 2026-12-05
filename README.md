@@ -97,7 +97,7 @@ The AI inference worker performs brain scan classification and detection using f
 
 ### AI Worker - Inference Service
 
-- Python 3.12+
+- Python 3.12 with dependencies managed by uv
 - Ultralytics framework with YOLOv8 model
 - Pika (RabbitMQ client) & MinIO Python SDK
 
@@ -122,7 +122,8 @@ mediscanflow/
 │   ├── keycloak/
 │   │   ├── mediscanflow-realm-dev.json  # development realm profile
 │   │   └── mediscanflow-realm.json      # production-like realm profile
-│   └── docker-compose.yml
+│   ├── docker-compose.yml
+│   └── docker-compose-gpu.yml           # NVIDIA GPU override for the AI worker
 ├── services/
 │   ├── medical-platform-service/        # Backend - Spring Boot
 │   ├── ai-inference-service/            # AI Worker - Python + YOLO
@@ -217,15 +218,21 @@ The entire environment is fully containerized, and spinning it up requires just 
 
 ### Prerequisites
 
-- Docker
+- Docker with Docker Compose
 - Git
 
 ### 1. Starting the Containers
 
-From the main project directory (root), execute the command to build and start all containers in the background:
+From the repository root, build and start the stack in the background with `make up-detached` or the command below. The AI worker uses the CPU build of PyTorch by default.
 
 ```bash
 docker compose -f infra/docker-compose.yml up -d --build
+```
+
+If Docker has access to a compatible NVIDIA GPU, use `make up-gpu-detached` or the following command. The override builds the worker with PyTorch for CUDA 13.0 and exposes the GPU to its container.
+
+```bash
+docker compose -f infra/docker-compose.yml -f infra/docker-compose-gpu.yml up -d --build
 ```
 
 ### 2. Monitoring and Checking System Status
@@ -437,6 +444,18 @@ Run backend tests:
 ```bash
 make backend-test
 ```
+
+### AI Inference Service
+
+With uv and Python 3.12, install the locked CPU dependencies and run the worker tests from the repository root.
+
+```bash
+cd services/ai-inference-service
+uv sync --locked --extra cpu
+uv run --locked --extra cpu python -m pytest
+```
+
+After editing dependencies in `pyproject.toml`, run `uv lock` (or `make lock-deps`) in the worker directory to update `uv.lock`.
 
 ### Web Application
 

@@ -68,7 +68,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
         with:
-          version: 11
+          version: "12.26.0"
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -97,6 +97,9 @@ jobs:
       run:
         working-directory: services/ai-inference-service
 
+    env:
+      PYTHONPATH: app
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -105,19 +108,22 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: services/ai-inference-service/requirements-lock.txt
+
+      - name: Install uv
+        run: python -m pip install uv==0.10.0
 
       - name: Install Python dependencies
+        run: uv sync --locked --extra cpu
+
+      - name: Verify CPU runtime
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements-lock.txt
+          uv run --locked --extra cpu python -c "import torch, torchvision, cv2; assert torch.version.cuda is None"
 
       - name: Run AI inference tests
-        run: make test
+        run: uv run --locked --extra cpu python -m pytest
 
       - name: Compile Python files
-        run: python -m compileall app tests
+        run: uv run --locked --extra cpu python -m compileall app tests
 
   docker-compose:
     name: Docker Compose config
@@ -128,4 +134,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Validate Docker Compose config
-        run: docker compose -f infra/docker-compose.yml config
+        run: docker compose -f infra/docker-compose.yml config --quiet
+
+      - name: Validate GPU Docker Compose config
+        run: docker compose -f infra/docker-compose.yml -f infra/docker-compose-gpu.yml config --quiet
