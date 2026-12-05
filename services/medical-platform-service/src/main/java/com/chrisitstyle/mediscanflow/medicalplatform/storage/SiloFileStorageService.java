@@ -18,27 +18,27 @@ import java.io.InputStream;
 import java.util.concurrent.TimeUnit;
 
 @Service
-class MinioFileStorageService implements FileStorageService {
+class SiloFileStorageService implements FileStorageService {
 
     private static final int PRESIGNED_URL_EXPIRY_MINUTES = 15;
 
-    private final MinioClient internalMinioClient;
-    private final MinioClient publicMinioClient;
-    private final MinioProperties properties;
+    private final MinioClient internalSiloClient;
+    private final MinioClient publicSiloClient;
+    private final SiloProperties properties;
 
-    MinioFileStorageService(
-            @Qualifier("internalMinioClient") MinioClient internalMinioClient,
-            @Qualifier("publicMinioClient") MinioClient publicMinioClient,
-            MinioProperties properties
+    SiloFileStorageService(
+            @Qualifier("internalSiloClient") MinioClient internalSiloClient,
+            @Qualifier("publicSiloClient") MinioClient publicSiloClient,
+            SiloProperties properties
     ) {
-        this.internalMinioClient = internalMinioClient;
-        this.publicMinioClient = publicMinioClient;
+        this.internalSiloClient = internalSiloClient;
+        this.publicSiloClient = publicSiloClient;
         this.properties = properties;
     }
 
     @Override
     public byte[] download(String objectKey) {
-        try (InputStream inputStream = internalMinioClient.getObject(
+        try (InputStream inputStream = internalSiloClient.getObject(
                 GetObjectArgs.builder()
                         .bucket(properties.bucket())
                         .object(objectKey)
@@ -47,7 +47,7 @@ class MinioFileStorageService implements FileStorageService {
             return inputStream.readAllBytes();
         } catch (MinioException | IOException exception) {
             throw new IllegalStateException(
-                    "Could not download object from MinIO: " + objectKey,
+                    "Could not download object from SILO: " + objectKey,
                     exception
             );
         }
@@ -58,7 +58,7 @@ class MinioFileStorageService implements FileStorageService {
         try {
             ensureBucketExists();
 
-            internalMinioClient.putObject(
+            internalSiloClient.putObject(
                     PutObjectArgs.builder()
                             .bucket(properties.bucket())
                             .object(objectKey)
@@ -68,7 +68,7 @@ class MinioFileStorageService implements FileStorageService {
             );
         } catch (MinioException | IOException exception) {
             throw new IllegalStateException(
-                    "Could not upload file to MinIO: " + objectKey,
+                    "Could not upload file to SILO: " + objectKey,
                     exception
             );
         }
@@ -77,7 +77,7 @@ class MinioFileStorageService implements FileStorageService {
     @Override
     public String generatePresignedUrl(String objectKey) {
         try {
-            return publicMinioClient.getPresignedObjectUrl(
+            return publicSiloClient.getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .method(Http.Method.GET)
                             .bucket(properties.bucket())
@@ -96,7 +96,7 @@ class MinioFileStorageService implements FileStorageService {
     @Override
     public void deleteIfExists(String objectKey) {
         try {
-            internalMinioClient.removeObject(
+            internalSiloClient.removeObject(
                     RemoveObjectArgs.builder()
                             .bucket(properties.bucket())
                             .object(objectKey)
@@ -104,21 +104,21 @@ class MinioFileStorageService implements FileStorageService {
             );
         } catch (MinioException exception) {
             throw new IllegalStateException(
-                    "Could not delete object from MinIO: " + objectKey,
+                    "Could not delete object from SILO: " + objectKey,
                     exception
             );
         }
     }
 
     private void ensureBucketExists() throws MinioException {
-        boolean exists = internalMinioClient.bucketExists(
+        boolean exists = internalSiloClient.bucketExists(
                 BucketExistsArgs.builder()
                         .bucket(properties.bucket())
                         .build()
         );
 
         if (!exists) {
-            internalMinioClient.makeBucket(
+            internalSiloClient.makeBucket(
                     MakeBucketArgs.builder()
                             .bucket(properties.bucket())
                             .build()

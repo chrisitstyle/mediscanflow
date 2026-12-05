@@ -24,16 +24,16 @@ class SystemStatusService {
 
     private final JdbcTemplate jdbcTemplate;
     private final RabbitTemplate rabbitTemplate;
-    private final MinioClient minioClient;
+    private final MinioClient siloClient;
 
     SystemStatusService(
             JdbcTemplate jdbcTemplate,
             RabbitTemplate rabbitTemplate,
-            @Qualifier("internalMinioClient") MinioClient minioClient
+            @Qualifier("internalSiloClient") MinioClient siloClient
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.rabbitTemplate = rabbitTemplate;
-        this.minioClient = minioClient;
+        this.siloClient = siloClient;
     }
 
     SystemStatusResponseDTO getStatus() {
@@ -41,7 +41,7 @@ class SystemStatusService {
 
         components.put("database", check(this::isDatabaseUp));
         components.put("rabbitmq", check(this::isRabbitMqUp));
-        components.put("minio", check(this::isMinioUp));
+        components.put("silo", check(this::isSiloUp));
         components.put("aiWorker", check(this::isAiWorkerUp));
 
         String overallStatus = components.values().stream()
@@ -78,9 +78,9 @@ class SystemStatusService {
         }
     }
 
-    private boolean isMinioUp() {
+    private boolean isSiloUp() {
         try {
-            minioClient.listBuckets();
+            siloClient.listBuckets();
             return true;
         } catch (MinioException _) {
             return false;

@@ -41,7 +41,7 @@ class SystemStatusControllerTest {
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.components.database.status").value("UP"))
                 .andExpect(jsonPath("$.components.rabbitmq.status").value("UP"))
-                .andExpect(jsonPath("$.components.minio.status").value("UP"))
+                .andExpect(jsonPath("$.components.silo.status").value("UP"))
                 .andExpect(jsonPath("$.components.aiWorker.status").value("UP"));
     }
 
@@ -61,7 +61,7 @@ class SystemStatusControllerTest {
                 .andExpect(jsonPath("$.status").value("DOWN"))
                 .andExpect(jsonPath("$.components.database.status").value("UP"))
                 .andExpect(jsonPath("$.components.rabbitmq.status").value("DOWN"))
-                .andExpect(jsonPath("$.components.minio.status").value("UP"))
+                .andExpect(jsonPath("$.components.silo.status").value("UP"))
                 .andExpect(jsonPath("$.components.aiWorker.status").value("DOWN"));
     }
 
@@ -69,13 +69,13 @@ class SystemStatusControllerTest {
             String overallStatus,
             String databaseStatus,
             String rabbitmqStatus,
-            String minioStatus,
+            String siloStatus,
             String aiWorkerStatus
     ) {
         Map<String, SystemComponentStatusDTO> components = new LinkedHashMap<>();
         components.put("database", new SystemComponentStatusDTO(databaseStatus));
         components.put("rabbitmq", new SystemComponentStatusDTO(rabbitmqStatus));
-        components.put("minio", new SystemComponentStatusDTO(minioStatus));
+        components.put("silo", new SystemComponentStatusDTO(siloStatus));
         components.put("aiWorker", new SystemComponentStatusDTO(aiWorkerStatus));
 
         return new SystemStatusResponseDTO(overallStatus, components);

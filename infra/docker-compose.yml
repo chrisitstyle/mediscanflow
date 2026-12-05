@@ -37,20 +37,20 @@ services:
       timeout: 5s
       retries: 10
 
-  minio:
-    image: minio/minio
-    container_name: ${MINIO_CONTAINER_NAME:-mediscanflow-minio}
+  silo:
+    image: docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    container_name: ${SILO_CONTAINER_NAME:-mediscanflow-silo}
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-mediscanflow}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-mediscanflow123}
+      MINIO_ROOT_USER: ${SILO_ROOT_USER:-mediscanflow}
+      MINIO_ROOT_PASSWORD: ${SILO_ROOT_PASSWORD:-mediscanflow123}
     ports:
-      - "${MINIO_API_PORT:-9000}:9000"
-      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+      - "${SILO_API_PORT:-9000}:9000"
+      - "${SILO_CONSOLE_PORT:-9001}:9001"
     volumes:
-      - mediscanflow-minio-data:/data
+      - mediscanflow-silo-data:/data
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "silo", "healthcheck", "ready"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -99,12 +99,12 @@ services:
       SPRING_RABBITMQ_USERNAME: ${SPRING_RABBITMQ_USERNAME:-mediscanflow}
       SPRING_RABBITMQ_PASSWORD: ${SPRING_RABBITMQ_PASSWORD:-mediscanflow}
 
-      APP_STORAGE_MINIO_ENDPOINT: ${APP_STORAGE_MINIO_ENDPOINT:-http://minio:9000}
-      APP_STORAGE_MINIO_PUBLIC_ENDPOINT: ${APP_STORAGE_MINIO_PUBLIC_ENDPOINT:-http://localhost:9000}
-      APP_STORAGE_MINIO_ACCESS_KEY: ${APP_STORAGE_MINIO_ACCESS_KEY:-mediscanflow}
-      APP_STORAGE_MINIO_SECRET_KEY: ${APP_STORAGE_MINIO_SECRET_KEY:-mediscanflow123}
-      APP_STORAGE_MINIO_BUCKET: ${APP_STORAGE_MINIO_BUCKET:-medical-scans}
-      APP_STORAGE_MINIO_REGION: ${APP_STORAGE_MINIO_REGION:-us-east-1}
+      APP_STORAGE_SILO_ENDPOINT: ${APP_STORAGE_SILO_ENDPOINT:-http://silo:9000}
+      APP_STORAGE_SILO_PUBLIC_ENDPOINT: ${APP_STORAGE_SILO_PUBLIC_ENDPOINT:-http://localhost:9000}
+      APP_STORAGE_SILO_ACCESS_KEY: ${APP_STORAGE_SILO_ACCESS_KEY:-mediscanflow}
+      APP_STORAGE_SILO_SECRET_KEY: ${APP_STORAGE_SILO_SECRET_KEY:-mediscanflow123}
+      APP_STORAGE_SILO_BUCKET: ${APP_STORAGE_SILO_BUCKET:-medical-scans}
+      APP_STORAGE_SILO_REGION: ${APP_STORAGE_SILO_REGION:-us-east-1}
 
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:-http://localhost:8081/realms/mediscanflow}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:-http://keycloak:8080/realms/mediscanflow/protocol/openid-connect/certs}
@@ -120,7 +120,7 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-      minio:
+      silo:
         condition: service_healthy
       keycloak:
         condition: service_healthy
@@ -186,11 +186,11 @@ services:
       RABBITMQ_USER: ${AI_RABBITMQ_USER:-mediscanflow}
       RABBITMQ_PASSWORD: ${AI_RABBITMQ_PASSWORD:-mediscanflow}
 
-      MINIO_ENDPOINT: ${AI_MINIO_ENDPOINT:-minio:9000}
-      MINIO_ACCESS_KEY: ${AI_MINIO_ACCESS_KEY:-mediscanflow}
-      MINIO_SECRET_KEY: ${AI_MINIO_SECRET_KEY:-mediscanflow123}
-      MINIO_BUCKET: ${AI_MINIO_BUCKET:-medical-scans}
-      MINIO_SECURE: ${AI_MINIO_SECURE:-false}
+      SILO_ENDPOINT: ${AI_SILO_ENDPOINT:-silo:9000}
+      SILO_ACCESS_KEY: ${AI_SILO_ACCESS_KEY:-mediscanflow}
+      SILO_SECRET_KEY: ${AI_SILO_SECRET_KEY:-mediscanflow123}
+      SILO_BUCKET: ${AI_SILO_BUCKET:-medical-scans}
+      SILO_SECURE: ${AI_SILO_SECURE:-false}
 
       MODEL_PATH: ${MODEL_PATH:-models/yolov8n-brain-tumor.pt}
       MODEL_NAME: ${MODEL_NAME:-yolo-brain-tumor-detector}
@@ -203,11 +203,11 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
-      minio:
+      silo:
         condition: service_healthy
 
 volumes:
   mediscanflow-postgres-data:
   mediscanflow-rabbitmq-data:
-  mediscanflow-minio-data:
+  mediscanflow-silo-data:
   mediscanflow-keycloak-data:

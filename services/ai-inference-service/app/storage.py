@@ -2,11 +2,11 @@ import os
 import tempfile
 from pathlib import Path
 
-from config import MinioSettings
+from config import SiloSettings
 from minio import Minio
 
 
-def create_minio_client(settings: MinioSettings) -> Minio:
+def create_silo_client(settings: SiloSettings) -> Minio:
     return Minio(
         endpoint=settings.endpoint,
         access_key=settings.access_key,
@@ -16,8 +16,8 @@ def create_minio_client(settings: MinioSettings) -> Minio:
 
 
 def download_input_file(
-    minio_client: Minio,
-    settings: MinioSettings,
+    silo_client: Minio,
+    settings: SiloSettings,
     object_key: str,
 ) -> str:
     suffix = Path(object_key).suffix or ".img"
@@ -25,7 +25,7 @@ def download_input_file(
     with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_file:
         temp_file_path = temp_file.name
 
-    minio_client.fget_object(
+    silo_client.fget_object(
         bucket_name=settings.bucket,
         object_name=object_key,
         file_path=temp_file_path,
@@ -35,12 +35,12 @@ def download_input_file(
 
 
 def upload_result_file(
-    minio_client: Minio,
-    settings: MinioSettings,
+    silo_client: Minio,
+    settings: SiloSettings,
     object_key: str,
     file_path: str,
 ) -> None:
-    minio_client.fput_object(
+    silo_client.fput_object(
         bucket_name=settings.bucket,
         object_name=object_key,
         file_path=file_path,

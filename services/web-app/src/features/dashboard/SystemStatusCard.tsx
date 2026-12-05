@@ -28,7 +28,7 @@ type ComponentItem = {
 const componentItems: ComponentItem[] = [
   { key: "database", label: "Database" },
   { key: "rabbitmq", label: "RabbitMQ" },
-  { key: "minio", label: "MinIO" },
+  { key: "silo", label: "SILO" },
   { key: "aiWorker", label: "AI Worker" },
 ];
 

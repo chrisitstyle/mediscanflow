@@ -2,7 +2,7 @@ import json
 import logging
 
 from config import (
-    get_minio_settings,
+    get_silo_settings,
     get_model_settings,
     get_rabbitmq_settings,
 )
@@ -21,7 +21,7 @@ from messaging_contracts import AnalysisRequestedEvent
 from processing_status import ProcessingStatus
 from processor import AnalysisProcessor
 from pydantic import ValidationError
-from storage import create_minio_client
+from storage import create_silo_client
 
 logger = logging.getLogger(__name__)
 
@@ -125,7 +125,7 @@ def main() -> None:
     configure_logging()
 
     rabbitmq_settings = get_rabbitmq_settings()
-    minio_settings = get_minio_settings()
+    silo_settings = get_silo_settings()
     model_settings = get_model_settings()
 
     connection = create_rabbitmq_connection(rabbitmq_settings)
@@ -133,12 +133,12 @@ def main() -> None:
 
     configure_rabbitmq(channel)
 
-    minio_client = create_minio_client(minio_settings)
+    silo_client = create_silo_client(silo_settings)
     model = load_yolo_model(model_settings)
 
     processor = AnalysisProcessor(
-        minio_client=minio_client,
-        minio_settings=minio_settings,
+        silo_client=silo_client,
+        silo_settings=silo_settings,
         model=model,
         model_settings=model_settings,
     )
