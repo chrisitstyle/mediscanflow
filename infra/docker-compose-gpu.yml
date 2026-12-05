@@ -1,0 +1,13 @@
+services:
+  ai-inference-service:
+    image: mediscanflow-ai-inference:cu130
+    build:
+      args:
+        AI_ACCELERATOR: cu130
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
