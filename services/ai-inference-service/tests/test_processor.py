@@ -33,8 +33,8 @@ MODEL_VERSION = "yolov8n"
 def test_process_downloads_input_runs_inference_uploads_result_and_returns_completed_event(
     monkeypatch,
 ) -> None:
-    minio_client = object()
-    minio_settings = object()
+    silo_client = object()
+    silo_settings = object()
     model = object()
     model_settings = create_model_settings()
 
@@ -63,7 +63,7 @@ def test_process_downloads_input_runs_inference_uploads_result_and_returns_compl
         calls.append(
             (
                 "download",
-                kwargs["minio_client"],
+                kwargs["silo_client"],
                 kwargs["settings"],
                 kwargs["object_key"],
             )
@@ -87,7 +87,7 @@ def test_process_downloads_input_runs_inference_uploads_result_and_returns_compl
         calls.append(
             (
                 "upload",
-                kwargs["minio_client"],
+                kwargs["silo_client"],
                 kwargs["settings"],
                 kwargs["object_key"],
                 kwargs["file_path"],
@@ -132,8 +132,8 @@ def test_process_downloads_input_runs_inference_uploads_result_and_returns_compl
     )
 
     processor = AnalysisProcessor(
-        minio_client=minio_client,
-        minio_settings=minio_settings,
+        silo_client=silo_client,
+        silo_settings=silo_settings,
         model=model,
         model_settings=model_settings,
     )
@@ -146,8 +146,8 @@ def test_process_downloads_input_runs_inference_uploads_result_and_returns_compl
     assert calls == [
         (
             "download",
-            minio_client,
-            minio_settings,
+            silo_client,
+            silo_settings,
             INPUT_OBJECT_KEY,
         ),
         (
@@ -158,8 +158,8 @@ def test_process_downloads_input_runs_inference_uploads_result_and_returns_compl
         ),
         (
             "upload",
-            minio_client,
-            minio_settings,
+            silo_client,
+            silo_settings,
             RESULT_OBJECT_KEY,
             RESULT_FILE_PATH,
         ),
@@ -231,13 +231,13 @@ def test_process_returns_failed_event_when_upload_fails_and_cleans_temp_files(
     monkeypatch,
 ) -> None:
     requested_event = analysis_requested_event()
-    failed_event = analysis_failed_event("MinIO upload failed")
+    failed_event = analysis_failed_event("SILO upload failed")
 
     patch_download_input_file(monkeypatch)
 
     patch_failed_event_builder(
         monkeypatch=monkeypatch,
-        expected_error_message="MinIO upload failed",
+        expected_error_message="SILO upload failed",
         failed_event=failed_event,
     )
 
@@ -247,7 +247,7 @@ def test_process_returns_failed_event_when_upload_fails_and_cleans_temp_files(
         return [], RESULT_FILE_PATH
 
     def fake_upload_result_file(**_kwargs):
-        raise RuntimeError("MinIO upload failed")
+        raise RuntimeError("SILO upload failed")
 
     monkeypatch.setattr(
         processor_module,
@@ -320,8 +320,8 @@ def patch_cleanup(monkeypatch) -> list:
 
 def create_processor() -> AnalysisProcessor:
     return AnalysisProcessor(
-        minio_client=object(),
-        minio_settings=object(),
+        silo_client=object(),
+        silo_settings=object(),
         model=object(),
         model_settings=create_model_settings(),
     )

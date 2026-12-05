@@ -14,9 +14,9 @@ logger = logging.getLogger(__name__)
 
 
 class AnalysisProcessor:
-    def __init__(self, minio_client, minio_settings, model, model_settings):
-        self.minio_client = minio_client
-        self.minio_settings = minio_settings
+    def __init__(self, silo_client, silo_settings, model, model_settings):
+        self.silo_client = silo_client
+        self.silo_settings = silo_settings
         self.model = model
         self.model_settings = model_settings
 
@@ -37,13 +37,13 @@ class AnalysisProcessor:
 
         try:
             logger.info(
-                "Downloading input file from MinIO: objectKey=%s",
+                "Downloading input file from SILO: objectKey=%s",
                 object_key,
             )
 
             input_file_path = download_input_file(
-                minio_client=self.minio_client,
-                settings=self.minio_settings,
+                silo_client=self.silo_client,
+                settings=self.silo_settings,
                 object_key=object_key,
             )
 
@@ -71,14 +71,14 @@ class AnalysisProcessor:
             result_object_key = f"analyses/{analysis_id}/result.jpg"
 
             upload_result_file(
-                minio_client=self.minio_client,
-                settings=self.minio_settings,
+                silo_client=self.silo_client,
+                settings=self.silo_settings,
                 object_key=result_object_key,
                 file_path=result_file_path,
             )
 
             logger.info(
-                "Uploaded result image to MinIO: objectKey=%s",
+                "Uploaded result image to SILO: objectKey=%s",
                 result_object_key,
             )
 

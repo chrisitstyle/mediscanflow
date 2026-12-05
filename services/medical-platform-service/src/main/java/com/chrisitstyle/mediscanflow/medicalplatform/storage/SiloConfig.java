@@ -7,12 +7,12 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @RequiredArgsConstructor
-class MinioConfig {
+class SiloConfig {
 
-    private final MinioProperties properties;
+    private final SiloProperties properties;
 
     @Bean
-    MinioClient internalMinioClient() {
+    MinioClient internalSiloClient() {
         return MinioClient.builder()
                 .endpoint(properties.endpoint())
                 .credentials(properties.accessKey(), properties.secretKey())
@@ -21,7 +21,7 @@ class MinioConfig {
     }
 
     @Bean
-    MinioClient publicMinioClient() {
+    MinioClient publicSiloClient() {
         return MinioClient.builder()
                 .endpoint(properties.publicEndpoint())
                 .credentials(properties.accessKey(), properties.secretKey())

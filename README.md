@@ -34,7 +34,7 @@ The original thesis-related repository is available here: [msc-thesis](https://g
 
 - **AI-Powered Detection:** python-based inference worker using YOLOv8n, Ultralytics, and OpenCV for medical image object detection across four classes: `glioma`, `meningioma`, `pituitary`, and `no tumor`.
 
-- **S3-Compatible Object Storage:** storage of original scans and processed diagnostic images in `MinIO`, with temporary access through presigned URLs.
+- **S3-Compatible Object Storage:** storage of original scans and processed diagnostic images in `SILO`, with temporary access through presigned URLs.
 
 - **Analysis Results:** detection metadata including bounding boxes, confidence scores, and annotated result images.
 
@@ -106,7 +106,7 @@ The AI inference worker performs brain scan classification and detection using f
 - Docker Compose
 - PostgreSQL
 - RabbitMQ
-- MinIO
+- SILO
 
 ### Security
 
@@ -148,7 +148,7 @@ Spring Boot Backend
   +--> PostgreSQL
   |     stores patients, analyses, audit logs, and outbox events
   |
-  +--> MinIO
+  +--> SILO
   |     stores original and processed medical images
   |
   +--> RabbitMQ
@@ -161,7 +161,7 @@ RabbitMQ
   v
 Python AI Worker
   |
-  +--> MinIO
+  +--> SILO
   |     downloads original image and uploads annotated result image
   |
   +--> RabbitMQ
@@ -192,7 +192,7 @@ The `medical-platform-service` is a Spring Boot backend responsible for:
 - enforcing role-based authorization
 - managing patients and analyses
 - storing metadata in PostgreSQL
-- storing medical images in MinIO
+- storing medical images in SILO
 - publishing analysis requests through the Transactional Outbox pattern
 - consuming completed and failed analysis events
 - generating PDF reports
@@ -204,10 +204,10 @@ The `medical-platform-service` is a Spring Boot backend responsible for:
 The `ai-inference-service` is a Python worker responsible for:
 
 - consuming `analysis.requested` messages from RabbitMQ
-- downloading scan images from MinIO
+- downloading scan images from SILO
 - running YOLO-based inference
 - generating annotated result images
-- uploading processed images back to MinIO
+- uploading processed images back to SILO
 - providing the authoritative model name and version used for each inference
 - publishing `analysis.completed` or `analysis.failed` events
 
@@ -265,8 +265,8 @@ After successful startup, the services are available at the following local URLs
 |       **Backend Health**        | `http://localhost:8080/api/actuator/health` |                      -                       |
 |   **Keycloak Admin Console**    |           `http://localhost:8081`           |              `admin` / `admin`               |
 | **RabbitMQ Management Console** |          `http://localhost:15672`           |       `mediscanflow` / `mediscanflow`        |
-|        **MinIO Console**        |           `http://localhost:9001`           |      `mediscanflow` / `mediscanflow123`      |
-|     **MinIO API Endpoint**      |           `http://localhost:9000`           |  Used internally by S3-compatible services   |
+|        **SILO Console**        |           `http://localhost:9001`           |      `mediscanflow` / `mediscanflow123`      |
+|     **SILO API Endpoint**      |           `http://localhost:9000`           |  S3 API exposed on the host                  |
 
 ---
 
@@ -361,14 +361,14 @@ analysis.failed
 **Workflow:**
 
 1. The backend receives a scan upload request.
-2. The original image is stored in MinIO.
+2. The original image is stored in SILO.
 3. Analysis metadata is stored in PostgreSQL.
 4. An analysis request event is saved in the outbox table in the same transaction.
 5. The scheduled outbox publisher reads pending events and publishes them to RabbitMQ.
 6. The AI worker consumes the analysis request.
-7. The worker downloads the original image from MinIO.
+7. The worker downloads the original image from SILO.
 8. The worker runs YOLO inference and generates detection results.
-9. The worker uploads the annotated image back to MinIO.
+9. The worker uploads the annotated image back to SILO.
 10. The worker publishes either a completed or failed event, including the name and version of the model used for inference.
 11. The backend consumes the result event and updates the analysis status.
 
@@ -384,8 +384,8 @@ Common backend configuration:
 SPRING_PROFILES_ACTIVE=dev
 SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/mediscanflow
 SPRING_RABBITMQ_HOST=rabbitmq
-APP_STORAGE_MINIO_ENDPOINT=http://minio:9000
-APP_STORAGE_MINIO_PUBLIC_ENDPOINT=http://localhost:9000
+APP_STORAGE_SILO_ENDPOINT=http://silo:9000
+APP_STORAGE_SILO_PUBLIC_ENDPOINT=http://localhost:9000
 SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8081/realms/mediscanflow
 SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8080/realms/mediscanflow/protocol/openid-connect/certs
 ```
@@ -400,12 +400,12 @@ NEXT_PUBLIC_KEYCLOAK_REALM=mediscanflow
 NEXT_PUBLIC_KEYCLOAK_CLIENT_ID=mediscanflow-web
 ```
 
-Common AI worker configuration:
+Compose passes the `AI_SILO_*` settings from the root environment file to the worker as `SILO_*`. For example, `AI_SILO_ENDPOINT` sets `SILO_ENDPOINT` inside the container.
 
 ```text
 RABBITMQ_HOST=rabbitmq
-MINIO_ENDPOINT=minio:9000
-MINIO_BUCKET=medical-scans
+SILO_ENDPOINT=silo:9000
+SILO_BUCKET=medical-scans
 MODEL_PATH=models/yolov8n-brain-tumor.pt
 MODEL_NAME=yolo-brain-tumor-detector
 MODEL_VERSION=yolov8n

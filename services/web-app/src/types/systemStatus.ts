@@ -7,7 +7,7 @@ export type SystemStatusResponse = {
   components: {
     database?: SystemComponentStatus;
     rabbitmq?: SystemComponentStatus;
-    minio?: SystemComponentStatus;
+    silo?: SystemComponentStatus;
     aiWorker?: SystemComponentStatus;
     [key: string]: SystemComponentStatus | undefined;
   };

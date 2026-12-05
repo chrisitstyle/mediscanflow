@@ -19,13 +19,13 @@ spring:
 
 app:
   storage:
-    minio:
-      endpoint: ${APP_STORAGE_MINIO_ENDPOINT}
-      public-endpoint: ${APP_STORAGE_MINIO_PUBLIC_ENDPOINT}
-      access-key: ${APP_STORAGE_MINIO_ACCESS_KEY}
-      secret-key: ${APP_STORAGE_MINIO_SECRET_KEY}
-      bucket: ${APP_STORAGE_MINIO_BUCKET}
-      region: ${APP_STORAGE_MINIO_REGION:us-east-1}
+    silo:
+      endpoint: ${APP_STORAGE_SILO_ENDPOINT}
+      public-endpoint: ${APP_STORAGE_SILO_PUBLIC_ENDPOINT}
+      access-key: ${APP_STORAGE_SILO_ACCESS_KEY}
+      secret-key: ${APP_STORAGE_SILO_SECRET_KEY}
+      bucket: ${APP_STORAGE_SILO_BUCKET}
+      region: ${APP_STORAGE_SILO_REGION:us-east-1}
 
 mediscanflow:
   keycloak-admin:

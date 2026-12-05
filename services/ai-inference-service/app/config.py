@@ -11,7 +11,7 @@ class RabbitMQSettings:
 
 
 @dataclass(frozen=True)
-class MinioSettings:
+class SiloSettings:
     endpoint: str
     access_key: str
     secret_key: str
@@ -36,13 +36,13 @@ def get_rabbitmq_settings() -> RabbitMQSettings:
     )
 
 
-def get_minio_settings() -> MinioSettings:
-    return MinioSettings(
-        endpoint=os.getenv("MINIO_ENDPOINT", "localhost:9000"),
-        access_key=os.getenv("MINIO_ACCESS_KEY", "mediscanflow"),
-        secret_key=os.getenv("MINIO_SECRET_KEY", "mediscanflow123"),
-        bucket=os.getenv("MINIO_BUCKET", "medical-scans"),
-        secure=os.getenv("MINIO_SECURE", "false").lower() == "true",
+def get_silo_settings() -> SiloSettings:
+    return SiloSettings(
+        endpoint=os.getenv("SILO_ENDPOINT", "localhost:9000"),
+        access_key=os.getenv("SILO_ACCESS_KEY", "mediscanflow"),
+        secret_key=os.getenv("SILO_SECRET_KEY", "mediscanflow123"),
+        bucket=os.getenv("SILO_BUCKET", "medical-scans"),
+        secure=os.getenv("SILO_SECURE", "false").lower() == "true",
     )
 
 
